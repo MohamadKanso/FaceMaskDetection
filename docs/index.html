@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080a0a" />
+    <meta
+      name="description"
+      content="Run Mohamad Kanso's CNN, HOG + KNN, HOG + MLP, and HOG + SVM face-mask classifiers directly in your browser."
+    />
+    <title>Mask Lab — Live Computer Vision Demo</title>
+    <link rel="icon" type="image/jpeg" href="assets/samples/mask.jpeg" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Mask Lab home">
+        <span class="brand-mark"><i></i><i></i><i></i></span>
+        <span>MASK<em>//</em>LAB</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a href="#lab">Live lab</a>
+        <a href="#models">Models</a>
+        <a href="#results">Research</a>
+      </nav>
+      <span class="privacy-pill"><i></i> On-device inference</span>
+    </header>
+
+    <main id="top">
+      <section class="hero shell">
+        <div class="hero-copy reveal">
+          <p class="eyebrow"><span>01</span> Computer vision coursework, made tangible</p>
+          <h1>Four minds.<br /><span>One image.</span></h1>
+          <p class="lede">
+            Drop in a face and watch a convolutional network and three HOG-based classifiers reason in real time—without sending the image anywhere.
+          </p>
+          <div class="hero-actions">
+            <a class="primary-link" href="#lab">Enter the lab <span>↘</span></a>
+            <a class="text-link" href="https://github.com/MohamadKanso/FaceMaskDetection" target="_blank" rel="noreferrer">Research repository ↗</a>
+          </div>
+        </div>
+
+        <div class="hero-orbit reveal" aria-label="Four-model visualisation">
+          <div class="orbit-grid"></div>
+          <div class="orbit-ring ring-a"></div>
+          <div class="orbit-ring ring-b"></div>
+          <div class="orbit-core">
+            <span>224 × 224</span>
+            <strong>RGB</strong>
+            <small>LIVE INPUT</small>
+          </div>
+          <span class="orbit-node node-cnn"><i></i>CNN</span>
+          <span class="orbit-node node-knn"><i></i>KNN</span>
+          <span class="orbit-node node-mlp"><i></i>MLP</span>
+          <span class="orbit-node node-svm"><i></i>SVM</span>
+          <div class="orbit-readout">
+            <span>CLASS SPACE</span>
+            <strong>NO MASK · MASK · IMPROPER</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="benchmark-ribbon" aria-label="Coursework benchmark summary">
+        <div class="ribbon-track">
+          <span><b>92.79%</b> CNN</span><i></i>
+          <span><b>87.77%</b> HOG + KNN</span><i></i>
+          <span><b>86.24%</b> HOG + MLP</span><i></i>
+          <span><b>84.72%</b> HOG + SVM</span><i></i>
+          <span><b>2,852</b> labelled images</span><i></i>
+          <span><b>3</b> mask states</span>
+        </div>
+      </section>
+
+      <section class="lab-section shell" id="lab">
+        <div class="section-heading reveal">
+          <p class="eyebrow"><span>02</span> Live inference chamber</p>
+          <h2>Give every model<br /><em>the same evidence.</em></h2>
+          <p>Your image is resized to the coursework input contract and processed locally in this tab.</p>
+        </div>
+
+        <div class="lab-grid reveal">
+          <article class="input-panel">
+            <div class="panel-bar">
+              <span>INPUT / RGB FRAME</span>
+              <span id="image-meta">READY · 224²</span>
+            </div>
+
+            <div class="image-stage" id="drop-zone">
+              <canvas id="input-canvas" width="224" height="224" aria-label="Selected face image"></canvas>
+              <canvas id="hog-canvas" width="224" height="224" aria-label="HOG edge visualisation"></canvas>
+              <div class="stage-grid" aria-hidden="true"></div>
+              <div class="face-brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              <div class="scan-beam" aria-hidden="true"></div>
+              <div class="drop-prompt" id="drop-prompt">
+                <span class="upload-glyph">＋</span>
+                <strong>Drop a face here</strong>
+                <small>JPG, PNG or WEBP · up to 10 MB</small>
+              </div>
+              <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+            </div>
+
+            <div class="input-actions">
+              <button class="upload-button" id="upload-button" type="button">Choose an image <span>↗</span></button>
+              <button class="view-button" id="view-toggle" type="button" disabled><span></span> Show HOG</button>
+            </div>
+
+            <div class="sample-row" aria-label="Built-in test images">
+              <span>Or test a sample</span>
+              <button type="button" data-sample="assets/samples/mask.jpeg" data-name="Correct mask">
+                <img src="assets/samples/mask.jpeg" alt="Person wearing a mask" />
+                <b>Correct</b>
+              </button>
+              <button type="button" data-sample="assets/samples/no-mask.jpeg" data-name="No mask">
+                <img src="assets/samples/no-mask.jpeg" alt="Person not wearing a mask" />
+                <b>None</b>
+              </button>
+              <button type="button" data-sample="assets/samples/improper-mask.jpeg" data-name="Improper mask">
+                <img src="assets/samples/improper-mask.jpeg" alt="Person wearing a mask improperly" />
+                <b>Improper</b>
+              </button>
+            </div>
+          </article>
+
+          <article class="analysis-panel">
+            <div class="panel-bar">
+              <span>MODEL ARRAY / 04</span>
+              <span id="engine-status"><i></i> STANDBY</span>
+            </div>
+
+            <div class="consensus-card">
+              <div class="consensus-dial" id="consensus-dial" style="--score: 0">
+                <div><small>CONSENSUS</small><strong id="consensus-score">—</strong></div>
+              </div>
+              <div class="consensus-copy">
+                <span>ENSEMBLE READ</span>
+                <strong id="consensus-label">Awaiting image</strong>
+                <p id="consensus-note">Run all four models to compare learned features with handcrafted gradients.</p>
+              </div>
+            </div>
+
+            <div class="model-stack" id="model-stack">
+              <div class="model-result" data-model="cnn">
+                <span class="model-index">01</span>
+                <div><small>DEEP VISION</small><strong>CNN</strong></div>
+                <span class="result-label">Not run</span>
+                <span class="result-score">—</span>
+                <span class="result-time">— ms</span>
+              </div>
+              <div class="model-result" data-model="knn">
+                <span class="model-index">02</span>
+                <div><small>HOG · K = 5</small><strong>KNN</strong></div>
+                <span class="result-label">Not run</span>
+                <span class="result-score">—</span>
+                <span class="result-time">— ms</span>
+              </div>
+              <div class="model-result" data-model="mlp">
+                <span class="model-index">03</span>
+                <div><small>HOG · 4 LAYERS</small><strong>MLP</strong></div>
+                <span class="result-label">Not run</span>
+                <span class="result-score">—</span>
+                <span class="result-time">— ms</span>
+              </div>
+              <div class="model-result" data-model="svm">
+                <span class="model-index">04</span>
+                <div><small>HOG · RBF</small><strong>SVM</strong></div>
+                <span class="result-label">Not run</span>
+                <span class="result-score">—</span>
+                <span class="result-time">— ms</span>
+              </div>
+            </div>
+
+            <button id="run-button" class="run-button" type="button" disabled>
+              <span class="run-icon"><i></i></span>
+              <span><small>EXECUTE PIPELINE</small><strong>Run all four models</strong></span>
+              <b>⌘ ↵</b>
+            </button>
+            <p class="lab-error" id="lab-error" role="alert"></p>
+          </article>
+        </div>
+      </section>
+
+      <section class="models-section shell" id="models">
+        <div class="section-heading compact reveal">
+          <p class="eyebrow"><span>03</span> Under the glass</p>
+          <h2>Same question.<br /><em>Different intelligence.</em></h2>
+        </div>
+
+        <div class="model-cards">
+          <article class="method-card cnn-card reveal">
+            <div class="method-top"><span>01 / CNN</span><b>92.79%</b></div>
+            <div class="cnn-visual" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <h3>Learn the image.</h3>
+            <p>Three convolutional layers learn edges, textures and face-level patterns directly from normalized RGB pixels.</p>
+            <ul><li>16 → 32 → 32 filters</li><li>Adam · softmax</li><li>Original saved weights</li></ul>
+          </article>
+
+          <article class="method-card knn-card reveal">
+            <div class="method-top"><span>02 / HOG + KNN</span><b>87.77%</b></div>
+            <div class="hog-visual" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <h3>Remember the neighbours.</h3>
+            <p>HOG turns facial gradients into a 54,756-value signature. Five nearby signatures vote on the class.</p>
+            <ul><li>9 orientations</li><li>8 px cells · 3×3 blocks</li><li>k = 5</li></ul>
+          </article>
+
+          <article class="method-card mlp-card reveal">
+            <div class="method-top"><span>03 / HOG + MLP</span><b>86.24%</b></div>
+            <div class="mlp-visual" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <h3>Learn the gradients.</h3>
+            <p>A multilayer perceptron maps standardized HOG features through the exact saved 50 → 100 → 50 network.</p>
+            <ul><li>1,568 HOG inputs</li><li>ReLU · softmax</li><li>Exact saved weights</li></ul>
+          </article>
+
+          <article class="method-card svm-card reveal">
+            <div class="method-top"><span>04 / HOG + SVM</span><b>84.72%</b></div>
+            <div class="svm-visual" aria-hidden="true"><i></i><i></i><i></i><span></span><span></span><span></span></div>
+            <h3>Draw the boundary.</h3>
+            <p>An RBF kernel separates HOG signatures in a high-dimensional space—and exposes the dataset's class imbalance.</p>
+            <ul><li>C = 0.1 · γ = 0.1</li><li>RBF kernel</li><li>Notebook recipe replay</li></ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="research-section shell" id="results">
+        <div class="section-heading reveal">
+          <p class="eyebrow"><span>04</span> What the benchmark revealed</p>
+          <h2>Accuracy is a headline.<br /><em>Behaviour is the story.</em></h2>
+        </div>
+
+        <div class="research-grid reveal">
+          <div class="chart-card">
+            <div class="panel-bar"><span>HOLDOUT ACCURACY</span><span>458 TEST IMAGES</span></div>
+            <div class="bar-row"><span>CNN</span><div><i style="--w:92.79%"></i></div><b>92.79</b></div>
+            <div class="bar-row"><span>KNN</span><div><i style="--w:87.77%"></i></div><b>87.77</b></div>
+            <div class="bar-row"><span>MLP</span><div><i style="--w:86.24%"></i></div><b>86.24</b></div>
+            <div class="bar-row caution"><span>SVM</span><div><i style="--w:84.72%"></i></div><b>84.72</b></div>
+            <p>Reported coursework results. The saved CNN notebook run logged 93.23%; the formal report table records 92.79%.</p>
+          </div>
+
+          <div class="finding-card">
+            <span class="finding-number">84.7%</span>
+            <h3>The dangerous comfort of a high score.</h3>
+            <p>The test set was 84.7% correctly masked faces. The SVM predicted that majority class for every test image—matching the headline accuracy while missing every no-mask and improper-mask case.</p>
+            <div class="class-strip"><i style="--v:84.7"></i><span>MASK 388</span><span>NO MASK 51</span><span>IMPROPER 19</span></div>
+          </div>
+
+          <div class="finding-card accent-card">
+            <span class="finding-number">224²</span>
+            <h3>One controlled input contract.</h3>
+            <p>Every image is converted to RGB and resized to 224 × 224. CNN sees normalized pixels; KNN, MLP and SVM see the gradients those pixels produce.</p>
+            <div class="pipeline-line"><span>IMAGE</span><i></i><span>RGB</span><i></i><span>HOG / CNN</span><i></i><span>CLASS</span></div>
+          </div>
+        </div>
+
+        <div class="integrity-note reveal">
+          <span>MODEL FIDELITY</span>
+          <p>The CNN and MLP use the original saved coursework weights. The original repository never retained deployable KNN or SVM files, so their static browser artifacts replay the exact notebook feature contracts and hyperparameters over a compact bank of original training images. No prediction is scripted or faked.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="shell footer-inner">
+        <div><span>MASK//LAB</span><p>Designed and trained by Mohamad Kanso.</p></div>
+        <p>Educational classifier · not medical guidance</p>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

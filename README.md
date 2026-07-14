@@ -2,6 +2,20 @@
 
 This repository contains code and documentation for a COVID-19 mask detection project. The project utilizes machine learning models to classify images of individuals wearing masks correctly, improperly, or not wearing a mask at all.
 
+## Live model lab
+
+**[Launch the interactive demo](https://mohamadkanso.github.io/FaceMaskDetection/)**
+
+The browser lab runs all four coursework approaches against the same uploaded image:
+
+- The original saved CNN weights run with TensorFlow.js.
+- The original saved HOG + MLP weights run through a browser-native neural-network forward pass.
+- HOG + KNN and HOG + SVM replay the exact notebook feature contracts and hyperparameters over a compact bank of original training images because their deployable joblib files were not retained.
+- HOG extraction runs in a Web Worker, keeping the interface responsive.
+- Images stay in the browser; there is no upload server.
+
+Choose one of the included mask, no-mask, and improper-mask samples, or drop in your own JPG, PNG, or WEBP image. The lab shows each model's prediction, confidence, inference time, a weighted consensus, and an interactive HOG edge view.
+
 ## Libraries Used
 
 This project uses the following libraries:
@@ -56,6 +70,5 @@ The CNN model achieved the highest accuracy (92.79% 🏆), demonstrating superio
 | HOG + MLP   | 2 mins   | 86.24%      | 86.05%      | 86.66%       | 86.24%    |
 | HOG + KNN   | 1 min    | 87.77%      | 86.00%      | 87.00%       | 88.00%    |
 | CNN         | 20 mins  | 92.79%      | 92.69%      | 92.89%       | 92.79%    |
-
 
 
