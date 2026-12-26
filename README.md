@@ -23,7 +23,7 @@ This project uses the following libraries:
 <p align="center">
   <img src="https://pandas.pydata.org/static/img/pandas_white.svg" alt="Pandas" height="40">
   <img src="https://numpy.org/doc/stable/_static/numpylogo.svg" alt="NumPy" height="40">
-  <img src="https://matplotlib.org/_static/logo2_compressed.svg" alt="Matplotlib" height="40">
+  <img src="https://matplotlib.org/stable/_static/logo_light.svg" alt="Matplotlib" height="40">
   <img src="https://scikit-learn.org/stable/_static/scikit-learn-logo-small.png" alt="Scikit-learn" height="40">
   <img src="https://seaborn.pydata.org/_images/logo-wide-lightbg.svg" alt="Seaborn" height="40">
   <img src="https://pytorch.org/assets/images/pytorch-logo.png" alt="PyTorch" height="40">
